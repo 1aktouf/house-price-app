@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>California House Price Estimator</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
+    label { display: block; margin-top: 10px; font-weight: 600; }
+    input { width: 100%; padding: 6px; box-sizing: border-box; }
+    button { margin-top: 16px; padding: 10px 16px; font-size: 1rem; cursor: pointer; }
+    #result { margin-top: 20px; font-size: 1.3rem; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>House Price Estimator</h1>
+  <p>Defaults are for Berkeley, CA.</p>
+  <form id="form">
+    <label for="med_inc">Median income (tens of $1000s)</label>
+    <input id="med_inc" type="number" step="any" value="8.3252" required>
+    <label for="house_age">House age (years)</label>
+    <input id="house_age" type="number" step="any" value="41" required>
+    <label for="ave_rooms">Average rooms</label>
+    <input id="ave_rooms" type="number" step="any" value="6.98" required>
+    <label for="ave_bedrms">Average bedrooms</label>
+    <input id="ave_bedrms" type="number" step="any" value="1.02" required>
+    <label for="population">Population</label>
+    <input id="population" type="number" step="any" value="322" required>
+    <label for="ave_occup">Average occupancy</label>
+    <input id="ave_occup" type="number" step="any" value="2.56" required>
+    <label for="latitude">Latitude</label>
+    <input id="latitude" type="number" step="any" value="37.88" required>
+    <label for="longitude">Longitude</label>
+    <input id="longitude" type="number" step="any" value="-122.23" required>
+    <button type="submit">Estimate Value</button>
+  </form>
+  <div id="result" aria-live="polite"></div>
+
+  <script>
+    document.getElementById("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const out = document.getElementById("result");
+      const body = {};
+      document.querySelectorAll("input").forEach(i => body[i.id] = parseFloat(i.value));
+      try {
+        const res = await fetch("predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        out.textContent = res.ok
+          ? "Estimated value: $" + data.predicted_price.toLocaleString()
+          : "Error: " + JSON.stringify(data.detail);
+      } catch (err) {
+        out.textContent = "Request failed: " + err;
+      }
+    });
+  </script>
+</body>
+</html>
